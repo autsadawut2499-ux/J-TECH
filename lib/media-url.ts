@@ -1,7 +1,28 @@
-/** URL จาก /uploads (รองรับ query เช่น ?v=timestamp) */
+/** URL จาก Vercel Blob */
+export function isBlobMediaUrl(url: string | undefined | null): boolean {
+  if (!url) return false;
+  try {
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+      const host = new URL(url).hostname;
+      return host.endsWith(".blob.vercel-storage.com");
+    }
+  } catch {
+    return false;
+  }
+  return url.includes(".blob.vercel-storage.com");
+}
+
+/** URL จาก /uploads บน filesystem (legacy / local fallback) */
+export function isLocalUploadUrl(url: string | undefined | null): boolean {
+  if (!url) return false;
+  const base = url.split("?")[0] || "";
+  return base.startsWith("/uploads/");
+}
+
+/** รูปที่อัปโหลดผ่านระบบ (Blob หรือ /uploads) — รองรับ query เช่น ?v=timestamp */
 export function isUploadedMediaUrl(url: string | undefined | null): boolean {
   if (!url) return false;
-  return url.startsWith("/uploads/") || url.includes("/uploads/");
+  return isBlobMediaUrl(url) || isLocalUploadUrl(url) || url.includes("/uploads/");
 }
 
 const PLACEHOLDER_MEDIA_PATHS = new Set([
@@ -20,7 +41,7 @@ export function isPlaceholderMediaUrl(url: string | undefined | null): boolean {
 }
 
 /**
- * เลือกรูปที่ควรแสดงจริง: อัปโหลด (/uploads) ก่อน → URL จริงอื่นๆ → placeholder
+ * เลือกรูปที่ควรแสดงจริง: อัปโหลด (Blob//uploads) ก่อน → URL จริงอื่นๆ → placeholder
  * ใช้ตอนรวมข้อมูลจาก Project + SiteAsset เพื่อไม่ให้ coverUrl เก่าทับรูปที่อัปโหลดแล้ว
  */
 export function pickPreferredMediaUrl(
@@ -39,13 +60,15 @@ export function pickPreferredMediaUrl(
   return cleaned[0] || "";
 }
 
-/** ใส่เวอร์ชันกัน cache ค้างบนเบราว์เซอร์ / Next Image */
+/** ใส่เวอร์ชันกัน cache ค้างบนเบราว์เซอร์ / Next Image (local uploads เท่านั้น) */
 export function versionedMediaUrl(
   url: string,
   updatedAt?: Date | string | null,
 ): string {
   if (!url) return url;
-  if (!url.startsWith("/uploads/")) return url;
+  // Blob URL เป็น immutable ต่อชื่อไฟล์ UUID — ไม่ต้องเติม query
+  if (isBlobMediaUrl(url)) return url.split("?")[0] || url;
+  if (!isLocalUploadUrl(url)) return url;
 
   const stamp = updatedAt ? new Date(updatedAt).getTime() : Date.now();
   if (!Number.isFinite(stamp)) return url;

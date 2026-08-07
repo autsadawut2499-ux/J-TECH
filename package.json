@@ -7,9 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed": "tsx --env-file=.env.local scripts/seed.ts"
+    "seed": "tsx --env-file=.env.local scripts/seed.ts",
+    "migrate:blob": "tsx --env-file=.env.local scripts/migrate-uploads-to-blob.ts"
   },
   "dependencies": {
+    "@vercel/blob": "^2.7.0",
     "bcryptjs": "^3.0.3",
     "framer-motion": "^12.43.0",
     "html2canvas": "^1.4.1",

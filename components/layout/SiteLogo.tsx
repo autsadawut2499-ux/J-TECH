@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { isUploadedMediaUrl } from "@/lib/media-url";
 
 type SiteLogoProps = {
   variant?: "header" | "footer";
@@ -36,11 +37,7 @@ export function SiteLogo({
             : "h-16 w-auto object-contain drop-shadow-md"
         }
         sizes={isHeader ? "72px" : "96px"}
-        unoptimized={
-          logoSrc.startsWith("/uploads/") ||
-          logoSrc.includes("/uploads/") ||
-          logoSrc.endsWith(".png")
-        }
+        unoptimized={isUploadedMediaUrl(logoSrc) || logoSrc.endsWith(".png")}
       />
       {!isHeader ? (
         <span className="hidden min-w-0 sm:block">

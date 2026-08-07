@@ -258,7 +258,7 @@ export function ProjectEditor({ id, initial }: ProjectEditorProps) {
                   type="text"
                   value={coverUrl}
                   onChange={(e) => setCoverUrl(e.target.value)}
-                  placeholder="path หลังอัปโหลด เช่น /uploads/projects/..."
+                  placeholder="URL หลังอัปโหลด (Vercel Blob หรือ /uploads/...)"
                   className={fieldClass}
                 />
               </div>

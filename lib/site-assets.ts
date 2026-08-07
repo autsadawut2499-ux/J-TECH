@@ -5,6 +5,7 @@ import {
 } from "@/lib/content-blocks";
 import {
   isPlaceholderMediaUrl,
+  isUploadedMediaUrl,
   pickPreferredMediaUrl,
   versionedMediaUrl,
 } from "@/lib/media-url";
@@ -350,7 +351,7 @@ export const getManagedGalleryImages = cache(
 
       // ถ้าใน Mongo มีรูปอัปโหลดแล้ว ให้แสดงเฉพาะรายการจาก DB (ไม่ผสม seed placeholder)
       const hasUploads = mapped.some((image) =>
-        image.src.includes("/uploads/"),
+        isUploadedMediaUrl(image.src),
       );
       if (hasUploads) {
         return mapped.filter((image) => !isPlaceholderMediaUrl(image.src));

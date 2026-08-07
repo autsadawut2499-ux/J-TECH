@@ -6,6 +6,7 @@ import {
   createContentBlock,
   type ContentBlock,
 } from "@/lib/content-blocks";
+import { isUploadedMediaUrl } from "@/lib/media-url";
 
 type Props = {
   blocks: ContentBlock[];
@@ -149,7 +150,7 @@ export function ContentBlockEditor({
                         fill
                         className="object-cover"
                         sizes="220px"
-                        unoptimized={block.imageUrl.startsWith("/uploads/")}
+                        unoptimized={isUploadedMediaUrl(block.imageUrl)}
                       />
                     ) : (
                       <div className="grid h-full place-items-center px-3 text-center text-xs text-[var(--muted)]">

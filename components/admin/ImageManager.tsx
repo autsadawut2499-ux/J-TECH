@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { readResponseJson } from "@/lib/api-json";
+import { isUploadedMediaUrl } from "@/lib/media-url";
 
 type Asset = {
   _id: string;
@@ -404,7 +405,7 @@ export function ImageManager({ initialAssets, hints = {} }: Props) {
                             className="object-contain p-2"
                             sizes="(max-width: 768px) 100vw, 33vw"
                             unoptimized={
-                              asset.url.startsWith("/uploads/") ||
+                              isUploadedMediaUrl(asset.url) ||
                               asset.url.endsWith(".webp") ||
                               asset.url.endsWith(".png")
                             }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { deleteUploadedFile } from "@/lib/image";
+import { isUploadedMediaUrl } from "@/lib/media-url";
 import { connectDB } from "@/lib/mongodb";
 import { revalidatePublicSite } from "@/lib/revalidate-site";
 import { getDefaultSiteAssetUrl } from "@/lib/site-assets";
@@ -85,11 +86,7 @@ export async function PUT(request: Request, { params }: Props) {
       return NextResponse.json({ error: "ไม่พบรายการ" }, { status: 404 });
     }
 
-    if (
-      prevUrl &&
-      prevUrl !== updated.url &&
-      prevUrl.startsWith("/uploads/")
-    ) {
+    if (prevUrl && prevUrl !== updated.url && isUploadedMediaUrl(prevUrl)) {
       await deleteUploadedFile(prevUrl);
     }
 
@@ -154,7 +151,7 @@ export async function DELETE(_request: Request, { params }: Props) {
       );
     }
 
-    if (asset.url.startsWith("/uploads/")) {
+    if (isUploadedMediaUrl(asset.url)) {
       await deleteUploadedFile(asset.url);
     }
     await asset.deleteOne();

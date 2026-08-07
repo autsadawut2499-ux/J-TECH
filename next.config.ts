@@ -13,6 +13,17 @@ const nextConfig: NextConfig = {
       { pathname: "/uploads/**" },
       { pathname: "/images/**" },
     ],
+    // Vercel Blob public URLs
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "*.public.blob.vercel-storage.com",
+      },
+      {
+        protocol: "https",
+        hostname: "*.blob.vercel-storage.com",
+      },
+    ],
   },
   async headers() {
     return [
