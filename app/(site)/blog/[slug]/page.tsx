@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ContentBlocks } from "@/components/content/ContentBlocks";
 import { PageBanner } from "@/components/layout/PageBanner";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -22,10 +22,21 @@ export const revalidate = 60;
 /** อนุญาต slug จากฐานข้อมูลที่ยังไม่ได้อยู่ใน generateStaticParams */
 export const dynamicParams = true;
 
+/** slug เก่าที่ยาวเกิน filesystem limit → slug ใหม่ */
+const BLOG_SLUG_ALIASES: Record<string, string> = {
+  "5-สัญญาณเตือนภัย-ว่าถึงเวลาที่อาคารสํานักงานและธุรกิจของคุณต้องอัปเกรดระบบรักษาความปลอดภัย-cctv-access-control":
+    "upgrade-office-security-cctv-access-control",
+};
+
 type Props = { params: Promise<{ slug: string }> };
 
-async function loadArticle(slug: string): Promise<BlogArticle | null> {
+function resolveBlogSlug(slug: string) {
   const normalized = decodeURIComponent(slug).trim();
+  return BLOG_SLUG_ALIASES[normalized] || normalized;
+}
+
+async function loadArticle(slug: string): Promise<BlogArticle | null> {
+  const normalized = resolveBlogSlug(slug);
   if (!normalized) return null;
 
   try {
@@ -41,6 +52,13 @@ async function loadArticle(slug: string): Promise<BlogArticle | null> {
   return getFallbackArticle(normalized);
 }
 
+/** Vercel/Linux path limit — slug ยาวเกินจะทำให้ prerender พัง (ENAMETOOLONG) */
+const MAX_STATIC_SLUG_BYTES = 120;
+
+function canPrerenderSlug(slug: string) {
+  return Buffer.byteLength(slug, "utf8") <= MAX_STATIC_SLUG_BYTES;
+}
+
 export async function generateStaticParams() {
   try {
     await connectDB();
@@ -49,23 +67,26 @@ export async function generateStaticParams() {
       .lean();
     const fromDb = docs
       .map((doc) => doc.slug)
-      .filter(Boolean)
+      .filter((slug): slug is string => Boolean(slug) && canPrerenderSlug(slug))
       .map((slug) => ({ slug }));
     if (fromDb.length) return fromDb;
   } catch {
     // use fallbacks
   }
-  return fallbackArticles.map((article) => ({ slug: article.slug }));
+  return fallbackArticles
+    .filter((article) => canPrerenderSlug(article.slug))
+    .map((article) => ({ slug: article.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const article = await loadArticle(slug);
+  const resolved = resolveBlogSlug(slug);
+  const article = await loadArticle(resolved);
   if (!article) {
     return buildPageMetadata({
       title: "ไม่พบบทความ",
       description: "ไม่พบบทความที่ต้องการ",
-      path: `/blog/${slug}`,
+      path: `/blog/${resolved}`,
       noIndex: true,
     });
   }
@@ -85,7 +106,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
-  const article = await loadArticle(slug);
+  const resolved = resolveBlogSlug(slug);
+  if (resolved !== decodeURIComponent(slug).trim()) {
+    permanentRedirect(`/blog/${resolved}`);
+  }
+
+  const article = await loadArticle(resolved);
   if (!article) notFound();
 
   return (
