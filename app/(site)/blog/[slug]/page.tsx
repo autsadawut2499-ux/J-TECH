@@ -12,7 +12,11 @@ import {
 } from "@/lib/articles";
 import { connectDB } from "@/lib/mongodb";
 import { Article } from "@/models/Article";
-import { absoluteUrl, buildPageMetadata } from "@/lib/seo";
+import {
+  blogPostingJsonLd,
+  breadcrumbJsonLd,
+  buildPageMetadata,
+} from "@/lib/seo";
 
 export const revalidate = 60;
 /** อนุญาต slug จากฐานข้อมูลที่ยังไม่ได้อยู่ใน generateStaticParams */
@@ -84,31 +88,25 @@ export default async function BlogPostPage({ params }: Props) {
   const article = await loadArticle(slug);
   if (!article) notFound();
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: article.title,
-    description: article.excerpt,
-    image: [absoluteUrl(article.coverUrl)],
-    datePublished: article.publishedAt,
-    dateModified: article.updatedAt || article.publishedAt,
-    author: {
-      "@type": "Organization",
-      name: "บริษัท เจที แอบโซลูท จำกัด",
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "บริษัท เจที แอบโซลูท จำกัด",
-    },
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": absoluteUrl(`/blog/${article.slug}`),
-    },
-  };
-
   return (
     <div className="min-h-screen">
-      <JsonLd data={jsonLd} />
+      <JsonLd
+        data={[
+          blogPostingJsonLd({
+            title: article.title,
+            excerpt: article.excerpt,
+            slug: article.slug,
+            coverUrl: article.coverUrl,
+            publishedAt: article.publishedAt,
+            updatedAt: article.updatedAt,
+          }),
+          breadcrumbJsonLd([
+            { name: "หน้าหลัก", path: "/" },
+            { name: "บทความ", path: "/blog" },
+            { name: article.title, path: `/blog/${article.slug}` },
+          ]),
+        ]}
+      />
 
       <PageBanner
         eyebrow="บทความ"

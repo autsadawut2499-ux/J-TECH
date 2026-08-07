@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageBanner } from "@/components/layout/PageBanner";
 import { PortfolioGallery } from "@/components/gallery/PortfolioGallery";
-import { buildPageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { getManagedGalleryImages } from "@/lib/site-assets";
 import {
   GALLERY_CATEGORY_PATHS,
@@ -25,17 +26,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const filter = resolveGalleryCategory(raw);
   if (filter === "all") {
     return buildPageMetadata({
-      title: "แกลเลอรี่ผลงาน",
-      description: "รวมผลงานติดตั้งจากบริษัท เจที แอบโซลูท จำกัด",
+      title: "แกลเลอรี่ผลงาน CCTV Gate Barrier",
+      description:
+        "รวมผลงานติดตั้ง CCTV ไม้กั้น และ Access Control จากบริษัท เจที แอบโซลูท จำกัด",
       path: "/gallery",
     });
   }
+
   const label = categoryLabel(filter as GalleryCategory);
+  const images = await getManagedGalleryImages();
+  const cover = images.find((image) => image.category === filter)?.src;
+
   return buildPageMetadata({
-    title: `แกลเลอรี่${label}`,
-    description: `รวมผลงานติดตั้ง${label} จากบริษัท เจที แอบโซลูท จำกัด`,
+    title: `แกลเลอรี่${label} — ผลงานติดตั้งจริง`,
+    description: `รวมผลงานติดตั้ง${label} จากบริษัท เจที แอบโซลูท จำกัด สำหรับโรงงาน หมู่บ้าน และองค์กร`,
     path: `/gallery/${filter}`,
-    keywords: [label, "ผลงาน JT Absolute", "แกลเลอรี่"],
+    image: cover,
+    imageAlt: `ผลงาน${label} | JT Absolute`,
+    keywords: [label, "ผลงาน JT Absolute", "แกลเลอรี่", "ขอนแก่น"],
   });
 }
 
@@ -50,6 +58,13 @@ export default async function GalleryCategoryPage({ params }: Props) {
 
   return (
     <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "หน้าหลัก", path: "/" },
+          { name: "แกลเลอรี่", path: "/gallery" },
+          { name: label, path: `/gallery/${category}` },
+        ])}
+      />
       <PageBanner
         eyebrow="Portfolio / Gallery"
         title={`แกลเลอรี่${label}`}

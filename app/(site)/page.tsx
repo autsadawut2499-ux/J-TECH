@@ -8,6 +8,7 @@ import { ProjectsSection } from "@/components/home/ProjectsSection";
 import { ServicesPreview } from "@/components/home/ServicesPreview";
 import { WhyUs } from "@/components/home/WhyUs";
 import { WorkHighlights } from "@/components/home/WorkHighlights";
+import { isPlaceholderMediaUrl } from "@/lib/media-url";
 import { buildPageMetadata, SITE_LEGAL_NAME, SITE_NAME } from "@/lib/seo";
 import {
   getHomeGalleryImages,
@@ -40,10 +41,6 @@ export const metadata: Metadata = {
 };
 
 const DEFAULT_HERO = "/images/hero-smart-city-hd.webp";
-const LEGACY_HERO_URLS = new Set([
-  "/images/hero-smart-city.png",
-  "/images/hero-smart-city-v2.png",
-]);
 
 export default async function HomePage() {
   const [projects, assets, galleryImages, packages] = await Promise.all([
@@ -54,10 +51,9 @@ export default async function HomePage() {
   ]);
 
   const heroSrcRaw = assets.hero || DEFAULT_HERO;
-  const heroSrc =
-    !heroSrcRaw || LEGACY_HERO_URLS.has(heroSrcRaw)
-      ? DEFAULT_HERO
-      : heroSrcRaw;
+  const heroSrc = isPlaceholderMediaUrl(heroSrcRaw)
+    ? DEFAULT_HERO
+    : heroSrcRaw;
 
   const serviceImages = {
     "it-outsource": assets["service:home:it-outsource"],

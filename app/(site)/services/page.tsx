@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PageBanner } from "@/components/layout/PageBanner";
-import { buildPageMetadata, serviceImageAlt } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildPageMetadata,
+  serviceImageAlt,
+  servicesCatalogJsonLd,
+} from "@/lib/seo";
 import { getSiteAssetMap } from "@/lib/site-assets";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -59,6 +64,14 @@ export default async function ServicesPage() {
 
   return (
     <div className="min-h-screen">
+      <JsonLd
+        data={servicesCatalogJsonLd(
+          services.map((service) => ({
+            title: service.title,
+            description: service.desc,
+          })),
+        )}
+      />
       <PageBanner
         eyebrow="บริการของเรา"
         title="บริการทั้งหมดของเรา"

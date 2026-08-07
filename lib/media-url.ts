@@ -4,6 +4,41 @@ export function isUploadedMediaUrl(url: string | undefined | null): boolean {
   return url.startsWith("/uploads/") || url.includes("/uploads/");
 }
 
+const PLACEHOLDER_MEDIA_PATHS = new Set([
+  "/images/hero-smart-city.png",
+  "/images/hero-smart-city-v2.png",
+  "/images/hero-smart-city-hd.webp",
+  "/images/hero-smart-city-hd.png",
+]);
+
+/** รูป seed / fallback ที่ไม่ควรทับรูปอัปโหลดจาก MongoDB */
+export function isPlaceholderMediaUrl(url: string | undefined | null): boolean {
+  if (!url?.trim()) return true;
+  const base = url.trim().split("?")[0] || "";
+  if (PLACEHOLDER_MEDIA_PATHS.has(base)) return true;
+  return base.startsWith("/images/hero-smart-city");
+}
+
+/**
+ * เลือกรูปที่ควรแสดงจริง: อัปโหลด (/uploads) ก่อน → URL จริงอื่นๆ → placeholder
+ * ใช้ตอนรวมข้อมูลจาก Project + SiteAsset เพื่อไม่ให้ coverUrl เก่าทับรูปที่อัปโหลดแล้ว
+ */
+export function pickPreferredMediaUrl(
+  ...candidates: Array<string | undefined | null>
+): string {
+  const cleaned = candidates
+    .map((value) => (typeof value === "string" ? value.trim() : ""))
+    .filter(Boolean);
+
+  const uploaded = cleaned.find((value) => isUploadedMediaUrl(value));
+  if (uploaded) return uploaded;
+
+  const real = cleaned.find((value) => !isPlaceholderMediaUrl(value));
+  if (real) return real;
+
+  return cleaned[0] || "";
+}
+
 /** ใส่เวอร์ชันกัน cache ค้างบนเบราว์เซอร์ / Next Image */
 export function versionedMediaUrl(
   url: string,

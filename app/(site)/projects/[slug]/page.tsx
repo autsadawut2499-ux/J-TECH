@@ -6,6 +6,7 @@ import { PageBanner } from "@/components/layout/PageBanner";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { caseStudies } from "@/lib/projects";
 import {
+  breadcrumbJsonLd,
   buildPageMetadata,
   projectCoverAlt,
   projectJsonLd,
@@ -16,8 +17,22 @@ import { PROJECT_SLUG_ALIASES, resolveProjectSlug } from "@/lib/slug";
 type Props = { params: Promise<{ slug: string }> };
 
 export const revalidate = 60;
+export const dynamicParams = true;
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  try {
+    const { connectDB } = await import("@/lib/mongodb");
+    const { Project } = await import("@/models/Project");
+    await connectDB();
+    const rows = await Project.find().select("slug").lean();
+    const fromDb = rows
+      .map((row) => row.slug)
+      .filter(Boolean)
+      .map((slug) => ({ slug }));
+    if (fromDb.length) return fromDb;
+  } catch {
+    // use seed slugs
+  }
   return caseStudies.map((project) => ({ slug: project.slug }));
 }
 
@@ -64,13 +79,20 @@ export default async function ProjectDetailPage({ params }: Props) {
   return (
     <article className="min-h-screen">
       <JsonLd
-        data={projectJsonLd({
-          title: project.title,
-          summary: project.summary,
-          slug: project.slug,
-          coverUrl: project.coverUrl,
-          stats: project.stats,
-        })}
+        data={[
+          projectJsonLd({
+            title: project.title,
+            summary: project.summary,
+            slug: project.slug,
+            coverUrl: project.coverUrl,
+            stats: project.stats,
+          }),
+          breadcrumbJsonLd([
+            { name: "หน้าหลัก", path: "/" },
+            { name: "ผลงาน", path: "/#projects" },
+            { name: project.title, path: `/projects/${project.slug}` },
+          ]),
+        ]}
       />
 
       <PageBanner

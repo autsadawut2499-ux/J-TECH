@@ -8,11 +8,17 @@ import { resolveGalleryCategory } from "@/lib/work-gallery";
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "แกลเลอรี่ผลงาน",
+  title: "แกลเลอรี่ผลงาน CCTV · Gate Barrier · Access Control",
   description:
     "รวมผลงานติดตั้งกล้องวงจรปิด ไม้กั้นรถยนต์ และ Access Control จากบริษัท เจที แอบโซลูท จำกัด — กรองดูตามหมวดหมู่ได้ในหน้าเดียว",
   path: "/gallery",
-  keywords: ["แกลเลอรี่ผลงาน", "CCTV", "Gate Barrier", "Access Control"],
+  keywords: [
+    "แกลเลอรี่ผลงาน",
+    "CCTV",
+    "Gate Barrier",
+    "Access Control",
+    "ผลงานขอนแก่น",
+  ],
 });
 
 type Props = {

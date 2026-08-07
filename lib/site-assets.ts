@@ -3,7 +3,11 @@ import {
   blocksFromProjectLegacy,
   firstBlockImage,
 } from "@/lib/content-blocks";
-import { versionedMediaUrl } from "@/lib/media-url";
+import {
+  isPlaceholderMediaUrl,
+  pickPreferredMediaUrl,
+  versionedMediaUrl,
+} from "@/lib/media-url";
 import { connectDB } from "@/lib/mongodb";
 import { caseStudies, type CaseStudy } from "@/lib/projects";
 import {
@@ -255,17 +259,26 @@ export const getSiteAssetMap = cache(
   async (): Promise<Record<string, string>> => {
     try {
       await connectDB();
-      const rows = await SiteAsset.find({ active: true })
+      // ใช้ $ne:false เพื่อไม่ตัดเอกสารเก่าที่ยังไม่มีฟิลด์ active
+      const rows = await SiteAsset.find({ active: { $ne: false } })
         .select("key url updatedAt")
         .lean();
       const map = defaultAssetMap();
       for (const row of rows) {
-        if (row.url) {
-          map[row.key] = versionedMediaUrl(row.url, row.updatedAt);
-        }
+        const url = row.url?.trim();
+        if (!url) continue;
+        // อย่าให้ placeholder ใน DB ทับค่าว่าง — แต่ถ้ารูปอัปโหลด/จริง ให้ใช้จาก Mongo เสมอ
+        const current = map[row.key];
+        map[row.key] = versionedMediaUrl(
+          pickPreferredMediaUrl(url, current) || url,
+          row.updatedAt,
+        );
       }
       return map;
-    } catch {
+    } catch (error) {
+      if (process.env.NODE_ENV === "development") {
+        console.error("[site-assets] getSiteAssetMap failed", error);
+      }
       return defaultAssetMap();
     }
   },
@@ -333,8 +346,20 @@ export const getManagedGalleryImages = cache(
         .lean();
 
       const mapped = mapGalleryRows(rows);
-      return mapped.length > 0 ? mapped : portfolioGallery;
-    } catch {
+      if (mapped.length === 0) return portfolioGallery;
+
+      // ถ้าใน Mongo มีรูปอัปโหลดแล้ว ให้แสดงเฉพาะรายการจาก DB (ไม่ผสม seed placeholder)
+      const hasUploads = mapped.some((image) =>
+        image.src.includes("/uploads/"),
+      );
+      if (hasUploads) {
+        return mapped.filter((image) => !isPlaceholderMediaUrl(image.src));
+      }
+      return mapped;
+    } catch (error) {
+      if (process.env.NODE_ENV === "development") {
+        console.error("[site-assets] getManagedGalleryImages failed", error);
+      }
       return portfolioGallery;
     }
   },
@@ -352,30 +377,39 @@ function applyAssetUrlsToCaseStudy(
   project: CaseStudy,
   map: Record<string, string>,
 ): CaseStudy {
-  // ข้อมูลจากแอดมินผลงาน (Project) เป็นหลัก — SiteAsset เป็นทางเลือกสำรอง
+  // เลือกรูปอัปโหลดจาก SiteAsset/Project ก่อน — อย่าให้ coverUrl แบบ placeholder ทับรูปจริง
   const assetCover = map[`project:${project.slug}:cover`];
-  const coverUrl = project.coverUrl || assetCover || PLACEHOLDER;
+  const coverUrl =
+    pickPreferredMediaUrl(assetCover, project.coverUrl) || PLACEHOLDER;
 
   const gallery = project.gallery.map((image, index) => ({
     ...image,
     src:
-      map[`project:${project.slug}:gallery:${index}`] ||
-      image.src ||
-      PLACEHOLDER,
+      pickPreferredMediaUrl(
+        map[`project:${project.slug}:gallery:${index}`],
+        image.src,
+      ) || PLACEHOLDER,
   }));
 
   let blocks = project.blocks.map((block, index) => {
     if (index === 0) {
       return {
         ...block,
-        imageUrl: project.coverUrl || block.imageUrl || assetCover || coverUrl,
+        imageUrl:
+          pickPreferredMediaUrl(
+            coverUrl,
+            assetCover,
+            block.imageUrl,
+            project.coverUrl,
+          ) || coverUrl,
       };
     }
     const galleryUrl =
       map[`project:${project.slug}:gallery:${Math.max(0, index - 1)}`];
     return {
       ...block,
-      imageUrl: galleryUrl || block.imageUrl,
+      imageUrl:
+        pickPreferredMediaUrl(galleryUrl, block.imageUrl) || block.imageUrl,
     };
   });
 
@@ -391,7 +425,12 @@ function applyAssetUrlsToCaseStudy(
   return {
     ...project,
     coverUrl:
-      project.coverUrl || assetCover || firstBlockImage(blocks) || coverUrl,
+      pickPreferredMediaUrl(
+        coverUrl,
+        assetCover,
+        project.coverUrl,
+        firstBlockImage(blocks),
+      ) || coverUrl,
     gallery,
     blocks,
   };
@@ -410,6 +449,8 @@ export const getResolvedCaseStudies = cache(
     const { caseStudyFromProjectDoc } = await import("@/lib/projects");
 
     try {
+      // ต้อง connect สำเร็จก่อน query — อย่าพึ่ง side-effect จาก getSiteAssetMap ที่กลืน error ไว้
+      await connectDB();
       const { Project } = await import("@/models/Project");
       let query = Project.find().sort({ sortOrder: 1, createdAt: 1 });
 
@@ -429,7 +470,7 @@ export const getResolvedCaseStudies = cache(
           return rows.map((row) => {
             const assetCover = map[`project:${row.slug}:cover`];
             const cover =
-              row.coverUrl || assetCover || PLACEHOLDER;
+              pickPreferredMediaUrl(assetCover, row.coverUrl) || PLACEHOLDER;
             return {
               slug: row.slug,
               title: row.title,
@@ -455,7 +496,10 @@ export const getResolvedCaseStudies = cache(
           };
         });
       }
-    } catch {
+    } catch (error) {
+      if (process.env.NODE_ENV === "development") {
+        console.error("[site-assets] getResolvedCaseStudies failed", error);
+      }
       /* fall through to seed data */
     }
 
@@ -473,6 +517,7 @@ export async function getResolvedCaseStudy(
   const { caseStudyFromProjectDoc } = await import("@/lib/projects");
 
   try {
+    await connectDB();
     const { Project } = await import("@/models/Project");
     const row = await Project.findOne({ slug }).lean();
     if (row) {

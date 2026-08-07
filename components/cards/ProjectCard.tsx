@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { pickPreferredMediaUrl } from "@/lib/media-url";
 import { projectCoverAlt } from "@/lib/seo";
 
 type ProjectCardProps = {
@@ -29,7 +30,10 @@ export function ProjectCard({
       >
         <div className="relative aspect-[16/10] overflow-hidden">
           <Image
-            src={coverUrl || "/images/hero-smart-city-hd.webp"}
+            src={
+              pickPreferredMediaUrl(coverUrl) ||
+              "/images/hero-smart-city-hd.webp"
+            }
             alt={alt}
             fill
             sizes="(max-width: 768px) 100vw, 50vw"

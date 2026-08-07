@@ -5,11 +5,17 @@ import { PageBanner } from "@/components/layout/PageBanner";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "ติดต่อเรา",
+  title: "ติดต่อเรา — IT Outsource · CCTV · ขอนแก่น",
   description:
-    "ติดต่อบริษัท เจที แอบโซลูท จำกัด โทร 084-1906030 LINE @JTABSOLUTE หรือกรอกฟอร์มขอใบเสนอราคา IT Outsource / CCTV",
+    "ติดต่อบริษัท เจที แอบโซลูท จำกัด โทร 084-1906030 LINE @JTABSOLUTE หรือกรอกฟอร์มขอใบเสนอราคา IT Outsource / CCTV ขอนแก่นและภาคอีสาน",
   path: "/contact",
-  keywords: ["ติดต่อ JT Absolute", "ขอใบเสนอราคา", "LINE @JTABSOLUTE"],
+  keywords: [
+    "ติดต่อ JT Absolute",
+    "ขอใบเสนอราคา",
+    "LINE @JTABSOLUTE",
+    "CCTV ขอนแก่น",
+    "IT Outsource ขอนแก่น",
+  ],
 });
 
 export default function ContactPage() {

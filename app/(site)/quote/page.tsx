@@ -7,11 +7,16 @@ import { buildPageMetadata } from "@/lib/seo";
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "ใบเสนอราคาอัจฉริยะ",
+  title: "คำนวณใบเสนอราคา CCTV / ไม้กั้น",
   description:
     "คำนวณราคาแพ็กเกจ CCTV ไม้กั้น และบริการเสริมแบบเรียลไทม์ พร้อมสร้างใบเสนอราคาดาวน์โหลด PDF ได้ทันที จาก JT Absolute",
   path: "/quote",
-  keywords: ["ใบเสนอราคา CCTV", "คำนวณราคาไม้กั้น", "JT Absolute"],
+  keywords: [
+    "ใบเสนอราคา CCTV",
+    "คำนวณราคาไม้กั้น",
+    "Gate Barrier",
+    "JT Absolute",
+  ],
 });
 
 export default async function QuotePage() {

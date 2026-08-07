@@ -7,9 +7,10 @@ import {
   fallbackArticles,
   type BlogArticle,
 } from "@/lib/articles";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { connectDB } from "@/lib/mongodb";
 import { Article } from "@/models/Article";
-import { buildPageMetadata } from "@/lib/seo";
+import { blogCollectionJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "บทความความรู้ไอที CCTV และ IT Outsource",
@@ -39,28 +40,9 @@ async function loadArticles(): Promise<BlogArticle[]> {
 export default async function BlogPage() {
   const articles = await loadArticles();
 
-  const collectionJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    name: "บทความความรู้ไอที CCTV และ IT Outsource",
-    description:
-      "บทความจากบริษัท เจที แอบโซลูท จำกัด ด้าน IT Outsource และระบบความปลอดภัย",
-    url: "/blog",
-    hasPart: articles.map((article) => ({
-      "@type": "BlogPosting",
-      headline: article.title,
-      description: article.excerpt,
-      url: `/blog/${article.slug}`,
-      datePublished: article.publishedAt,
-    })),
-  };
-
   return (
     <div className="min-h-screen">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
-      />
+      <JsonLd data={blogCollectionJsonLd(articles)} />
 
       <PageBanner
         eyebrow="บทความ"

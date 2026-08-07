@@ -1,6 +1,6 @@
 /**
- * Work Showcase categories — เพิ่ม/แก้รายการที่นี่
- * หน้าการ์ดและหน้ารายละเอียดจะอัปเดตอัตโนมัติ
+ * ไฮไลต์ผลงานหน้าแรก — การ์ดลิงก์ไปแกลเลอรี่หมวดนั้น
+ * (เส้นทางเก่า /showcase/[slug] ถูก permanent redirect ไป /gallery/*)
  */
 
 export type WorkShowcaseItem = {

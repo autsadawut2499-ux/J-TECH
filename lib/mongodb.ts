@@ -26,9 +26,20 @@ export async function connectDB() {
   if (cached.conn) return cached.conn;
 
   if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI!, {
-      bufferCommands: false,
-    });
+    cached.promise = mongoose
+      .connect(MONGODB_URI!, {
+        bufferCommands: false,
+      })
+      .then((conn) => {
+        cached.conn = conn;
+        return conn;
+      })
+      .catch((error) => {
+        // ถ้า connect ล้มเหลวครั้งเดียว ต้องเคลียร์ promise ไม่งั้นทุก request หลังจากนี้จะ fail ทันที
+        cached.promise = null;
+        cached.conn = null;
+        throw error;
+      });
   }
 
   cached.conn = await cached.promise;

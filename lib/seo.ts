@@ -6,10 +6,27 @@ export const SITE_LEGAL_NAME = "บริษัท เจที แอบโซ�
 export const DEFAULT_OG_IMAGE = "/images/hero-smart-city-hd.webp";
 
 export function getSiteUrl() {
-  return (
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-    "http://localhost:3000"
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+  if (configured) return configured;
+
+  const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL?.replace(
+    /\/$/,
+    "",
   );
+  if (productionHost) {
+    return productionHost.startsWith("http")
+      ? productionHost
+      : `https://${productionHost}`;
+  }
+
+  const previewHost = process.env.VERCEL_URL?.replace(/\/$/, "");
+  if (previewHost) {
+    return previewHost.startsWith("http")
+      ? previewHost
+      : `https://${previewHost}`;
+  }
+
+  return "http://localhost:3000";
 }
 
 /** ทำให้ path เป็น absolute URL สำหรับ Open Graph / JSON-LD */
@@ -123,16 +140,36 @@ export function serviceImageAlt(title: string, extra?: string) {
 export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": ["Organization", "ProfessionalService"],
     name: SITE_LEGAL_NAME,
     alternateName: [SITE_NAME, SITE_NAME_EN, "J-TECH"],
     url: getSiteUrl(),
     logo: absoluteUrl("/images/logo-jta-transparent.png"),
-    telephone: "084-1906030",
+    image: absoluteUrl(DEFAULT_OG_IMAGE),
+    telephone: "+66841906030",
     sameAs: ["https://line.me/R/ti/p/@JTABSOLUTE"],
-    areaServed: "TH",
+    areaServed: [
+      { "@type": "City", name: "Khon Kaen" },
+      { "@type": "AdministrativeArea", name: "Isan" },
+      { "@type": "Country", name: "TH" },
+    ],
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: "+66841906030",
+      contactType: "sales",
+      areaServed: "TH",
+      availableLanguage: ["Thai", "th"],
+    },
+    knowsAbout: [
+      "IT Outsource",
+      "CCTV",
+      "Access Control",
+      "Gate Barrier",
+      "Network",
+    ],
     description:
-      "IT Outsource, CCTV, Access Control และ Gate Barrier สำหรับองค์กรและโครงการ",
+      "IT Outsource, CCTV, Access Control และ Gate Barrier สำหรับองค์กรและโครงการ ขอนแก่นและภาคอีสาน",
+    priceRange: "฿฿",
   };
 }
 
@@ -171,5 +208,110 @@ export function projectJsonLd(input: {
       name: SITE_LEGAL_NAME,
     },
     inLanguage: "th-TH",
+  };
+}
+
+export function breadcrumbJsonLd(
+  items: Array<{ name: string; path: string }>,
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: absoluteUrl(item.path),
+    })),
+  };
+}
+
+export function blogCollectionJsonLd(
+  articles: Array<{
+    title: string;
+    excerpt: string;
+    slug: string;
+    publishedAt: string;
+  }>,
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "บทความความรู้ไอที CCTV และ IT Outsource",
+    description: `บทความจาก${SITE_LEGAL_NAME} ด้าน IT Outsource และระบบความปลอดภัย`,
+    url: absoluteUrl("/blog"),
+    inLanguage: "th-TH",
+    isPartOf: {
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: getSiteUrl(),
+    },
+    hasPart: articles.map((article) => ({
+      "@type": "BlogPosting",
+      headline: article.title,
+      description: article.excerpt,
+      url: absoluteUrl(`/blog/${article.slug}`),
+      datePublished: article.publishedAt,
+    })),
+  };
+}
+
+export function blogPostingJsonLd(input: {
+  title: string;
+  excerpt: string;
+  slug: string;
+  coverUrl: string;
+  publishedAt: string;
+  updatedAt?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: input.title,
+    description: input.excerpt,
+    image: [absoluteUrl(input.coverUrl || DEFAULT_OG_IMAGE)],
+    datePublished: input.publishedAt,
+    dateModified: input.updatedAt || input.publishedAt,
+    author: {
+      "@type": "Organization",
+      name: SITE_LEGAL_NAME,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: SITE_LEGAL_NAME,
+      logo: {
+        "@type": "ImageObject",
+        url: absoluteUrl("/images/logo-jta-transparent.png"),
+      },
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": absoluteUrl(`/blog/${input.slug}`),
+    },
+    inLanguage: "th-TH",
+  };
+}
+
+export function servicesCatalogJsonLd(
+  services: Array<{ title: string; description: string }>,
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `บริการของ${SITE_NAME}`,
+    itemListElement: services.map((service, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "Service",
+        name: service.title,
+        description: service.description,
+        provider: {
+          "@type": "Organization",
+          name: SITE_LEGAL_NAME,
+        },
+        areaServed: "TH",
+      },
+    })),
   };
 }

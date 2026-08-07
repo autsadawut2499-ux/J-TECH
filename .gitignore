@@ -25,10 +25,8 @@
 *.pem
 Thumbs.db
 
-# local uploads (keep folder placeholders)
-/public/uploads/**
-!/public/uploads/.gitkeep
-!/public/uploads/**/.gitkeep
+# Uploads are committed so Vercel can serve /uploads/* from MongoDB URLs.
+# New files from Admin on Vercel still need Blob/S3 for persistence long-term.
 
 # debug
 npm-debug.log*

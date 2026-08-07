@@ -1,8 +1,8 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 type Props = { params: Promise<{ slug: string }> };
 
-/** เส้นทางเก่า /showcase/* → แกลเลอรี่หมวดนั้น */
+/** เส้นทางเก่า /showcase/* → แกลเลอรี่หมวดนั้น (301/308) */
 const redirects: Record<string, string> = {
   cctv: "/gallery/cctv",
   barrier: "/gallery/gate-barrier",
@@ -12,5 +12,5 @@ const redirects: Record<string, string> = {
 
 export default async function ShowcaseDetailPage({ params }: Props) {
   const { slug } = await params;
-  redirect(redirects[slug] || "/gallery");
+  permanentRedirect(redirects[slug] || "/gallery");
 }
