@@ -2,14 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PageBanner } from "@/components/layout/PageBanner";
-import {
-  blogArticleFromDoc,
-  fallbackArticles,
-  type BlogArticle,
-} from "@/lib/articles";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { connectDB } from "@/lib/mongodb";
-import { Article } from "@/models/Article";
+import { loadPublishedArticles } from "@/lib/articles.server";
 import { blogCollectionJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -22,23 +16,8 @@ export const metadata: Metadata = buildPageMetadata({
 
 export const revalidate = 60;
 
-async function loadArticles(): Promise<BlogArticle[]> {
-  try {
-    await connectDB();
-    const docs = await Article.find({ status: "published" })
-      .sort({ publishedAt: -1 })
-      .lean();
-    if (docs.length > 0) {
-      return docs.map((doc) => blogArticleFromDoc(doc));
-    }
-  } catch {
-    // fallback below
-  }
-  return fallbackArticles;
-}
-
 export default async function BlogPage() {
-  const articles = await loadArticles();
+  const articles = await loadPublishedArticles();
 
   return (
     <div className="min-h-screen">
@@ -67,10 +46,7 @@ export default async function BlogPage() {
             {articles.map((article) => (
               <li key={article.slug}>
                 <article className="h-full overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--panel)] shadow-sm transition hover:-translate-y-1 hover:border-[var(--blue)]">
-                  <Link
-                    href={`/blog/${article.slug}`}
-                    className="block h-full"
-                  >
+                  <Link href={`/blog/${article.slug}`} className="block h-full">
                     <div className="relative aspect-[16/9]">
                       <Image
                         src={article.coverUrl || "/images/hero-smart-city.png"}
@@ -78,6 +54,8 @@ export default async function BlogPage() {
                         fill
                         className="object-cover"
                         sizes="(max-width: 768px) 100vw, 50vw"
+                        quality={75}
+                        loading="lazy"
                       />
                     </div>
                     <div className="p-6">

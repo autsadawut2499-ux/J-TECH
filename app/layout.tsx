@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Prompt } from "next/font/google";
-import { SessionProvider } from "@/components/providers/SessionProvider";
 import {
   DEFAULT_OG_IMAGE,
   SITE_LEGAL_NAME,
@@ -14,7 +13,8 @@ import "./globals.css";
 const prompt = Prompt({
   variable: "--font-prompt",
   subsets: ["thai", "latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  // ตัด weight ที่ไม่ใช้บนไซต์สาธารณะ — ลด payload ฟอนต์รอบแรก
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -102,7 +102,7 @@ export default function RootLayout({
   return (
     <html lang="th" className={`${prompt.variable} h-full antialiased`}>
       <body className="min-h-full bg-background font-sans text-foreground">
-        <SessionProvider>{children}</SessionProvider>
+        {children}
       </body>
     </html>
   );

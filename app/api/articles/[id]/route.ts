@@ -64,9 +64,9 @@ export async function PUT(request: Request, { params }: Props) {
   }
 
   await existing.save();
-  revalidatePublicSite({ blogSlug: nextSlug });
+  revalidatePublicSite({ blogSlug: nextSlug, scope: "blog" });
   if (previousSlug && previousSlug !== nextSlug) {
-    revalidatePublicSite({ blogSlug: previousSlug });
+    revalidatePublicSite({ blogSlug: previousSlug, scope: "blog" });
   }
   return NextResponse.json(existing);
 }
@@ -81,6 +81,6 @@ export async function DELETE(_request: Request, { params }: Props) {
   await connectDB();
   const existing = await Article.findById(id).select("slug").lean();
   await Article.findByIdAndDelete(id);
-  revalidatePublicSite({ blogSlug: existing?.slug });
+  revalidatePublicSite({ blogSlug: existing?.slug, scope: "blog" });
   return NextResponse.json({ ok: true });
 }

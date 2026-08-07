@@ -376,11 +376,14 @@ export const getManagedGalleryImages = cache(
 );
 
 /**
- * แกลเลอรี่สำหรับหน้าแรก — คืนทุกรูป (ครบทุกหมวด)
- * ให้ PortfolioGallery เป็นคน limit หลังกรองหมวด เพื่อไม่ให้ไม้กั้น/Access ขึ้น (0)
+ * แกลเลอรี่หน้าแรก — ครบทุกหมวด แต่จำกัดจำนวนต่อหมวด (ลด payload ไป client)
  */
-export async function getHomeGalleryImages(): Promise<GalleryImage[]> {
-  return getManagedGalleryImages();
+export async function getHomeGalleryImages(
+  perCategory = 6,
+): Promise<GalleryImage[]> {
+  const { pickBalancedGalleryPreview } = await import("@/lib/work-gallery");
+  const all = await getManagedGalleryImages();
+  return pickBalancedGalleryPreview(all, perCategory);
 }
 
 function applyAssetUrlsToCaseStudy(
@@ -520,30 +523,30 @@ export const getResolvedCaseStudies = cache(
   },
 );
 
-export async function getResolvedCaseStudy(
-  slug: string,
-): Promise<CaseStudy | null> {
-  const map = await getSiteAssetMap();
-  const { caseStudyFromProjectDoc } = await import("@/lib/projects");
+export const getResolvedCaseStudy = cache(
+  async (slug: string): Promise<CaseStudy | null> => {
+    const map = await getSiteAssetMap();
+    const { caseStudyFromProjectDoc } = await import("@/lib/projects");
 
-  try {
-    await connectDB();
-    const { Project } = await import("@/models/Project");
-    const row = await Project.findOne({ slug }).lean();
-    if (row) {
-      const study = applyAssetUrlsToCaseStudy(
-        caseStudyFromProjectDoc(row),
-        map,
-      );
-      return {
-        ...study,
-        coverUrl: versionedMediaUrl(study.coverUrl, row.updatedAt),
-      };
+    try {
+      await connectDB();
+      const { Project } = await import("@/models/Project");
+      const row = await Project.findOne({ slug }).lean();
+      if (row) {
+        const study = applyAssetUrlsToCaseStudy(
+          caseStudyFromProjectDoc(row),
+          map,
+        );
+        return {
+          ...study,
+          coverUrl: versionedMediaUrl(study.coverUrl, row.updatedAt),
+        };
+      }
+    } catch {
+      /* fall through to seed data */
     }
-  } catch {
-    /* fall through to seed data */
-  }
 
-  const seed = caseStudies.find((item) => item.slug === slug);
-  return seed ? applyAssetUrlsToCaseStudy(seed, map) : null;
-}
+    const seed = caseStudies.find((item) => item.slug === slug);
+    return seed ? applyAssetUrlsToCaseStudy(seed, map) : null;
+  },
+);

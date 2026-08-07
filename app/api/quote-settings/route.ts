@@ -55,7 +55,7 @@ export async function PUT(request: Request) {
       },
       { upsert: true, new: true },
     );
-    revalidatePublicSite();
+    revalidatePublicSite({ scope: "quote" });
     return NextResponse.json(settings);
   } catch (error) {
     const message =

@@ -1,7 +1,4 @@
-"use client";
-
 import Image from "next/image";
-import { useState } from "react";
 
 const blocks = [
   {
@@ -59,9 +56,8 @@ type Props = {
   images?: Record<string, string>;
 };
 
+/** Server component — ใช้ details/summary แทน client state */
 export function ServicesPreview({ images = {} }: Props) {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-
   return (
     <section id="services" className="section-light px-5 py-16 sm:px-8 sm:py-20">
       <div className="mx-auto max-w-6xl">
@@ -77,7 +73,6 @@ export function ServicesPreview({ images = {} }: Props) {
 
         <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {blocks.map((block) => {
-            const open = expandedId === block.id;
             const imageSrc = images[block.id];
             return (
               <article
@@ -118,52 +113,29 @@ export function ServicesPreview({ images = {} }: Props) {
                     ))}
                   </ul>
 
-                  <div className="mt-auto pt-5">
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      onClick={() =>
-                        setExpandedId((current) =>
-                          current === block.id ? null : block.id,
-                        )
-                      }
-                      className="service-more-btn text-sm font-semibold text-[var(--orange)] transition group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
-                    >
-                      {open ? "ย่อรายละเอียด" : "ดูเพิ่มเติม"}
-                      <span aria-hidden className="ml-1">
-                        {open ? "↑" : "→"}
-                      </span>
-                    </button>
-
-                    <div
-                      className={`service-details grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-                        open
-                          ? "mt-4 grid-rows-[1fr] opacity-100"
-                          : "grid-rows-[0fr] opacity-0"
-                      }`}
-                    >
-                      <div className="overflow-hidden">
-                        <div className="rounded-xl border border-[var(--line)] bg-[var(--panel-soft)] p-4">
-                          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--blue)]">
-                            รายละเอียดเชิงลึก
-                          </p>
-                          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-[var(--muted)]">
-                            {block.details.map((item) => (
-                              <li key={item} className="flex gap-2">
-                                <span
-                                  className="mt-0.5 text-[var(--orange)]"
-                                  aria-hidden
-                                >
-                                  ✓
-                                </span>
-                                <span>{item}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
+                  <details className="service-details-native mt-auto pt-5">
+                    <summary className="service-more-btn cursor-pointer text-sm font-semibold text-[var(--orange)]">
+                      ดูเพิ่มเติม
+                    </summary>
+                    <div className="mt-4 rounded-xl border border-[var(--line)] bg-[var(--panel-soft)] p-4">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-[var(--blue)]">
+                        รายละเอียดเชิงลึก
+                      </p>
+                      <ul className="mt-3 space-y-2 text-sm leading-relaxed text-[var(--muted)]">
+                        {block.details.map((item) => (
+                          <li key={item} className="flex gap-2">
+                            <span
+                              className="mt-0.5 text-[var(--orange)]"
+                              aria-hidden
+                            >
+                              ✓
+                            </span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                  </div>
+                  </details>
                 </div>
               </article>
             );

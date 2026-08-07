@@ -65,7 +65,7 @@ export async function POST(request: Request) {
       publishedAt: status === "published" ? new Date() : null,
     });
 
-    revalidatePublicSite({ blogSlug: slug });
+    revalidatePublicSite({ blogSlug: slug, scope: "blog" });
     return NextResponse.json(article, { status: 201 });
   } catch (error) {
     const message =

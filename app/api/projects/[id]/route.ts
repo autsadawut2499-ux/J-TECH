@@ -73,7 +73,7 @@ export async function PUT(request: Request, { params }: Props) {
     coverUrl: existing.coverUrl,
     sortOrder: existing.sortOrder,
   });
-  revalidatePublicSite();
+  revalidatePublicSite({ scope: "projects" });
 
   return NextResponse.json(existing);
 }
@@ -94,7 +94,7 @@ export async function DELETE(_request: Request, { params }: Props) {
   await SiteAsset.deleteOne({ key: `project:${existing.slug}:cover` });
   await markPortfolioSlugRemoved(existing.slug);
   await Project.findByIdAndDelete(id);
-  revalidatePublicSite();
+  revalidatePublicSite({ scope: "projects" });
 
   return NextResponse.json({ ok: true });
 }

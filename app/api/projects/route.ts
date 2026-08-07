@@ -71,7 +71,7 @@ export async function POST(request: Request) {
       coverUrl: project.coverUrl,
       sortOrder: project.sortOrder,
     });
-    revalidatePublicSite();
+    revalidatePublicSite({ scope: "projects" });
 
     return NextResponse.json(project, { status: 201 });
   } catch (error) {

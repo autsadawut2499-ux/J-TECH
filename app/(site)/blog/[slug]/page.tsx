@@ -4,12 +4,11 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { ContentBlocks } from "@/components/content/ContentBlocks";
 import { PageBanner } from "@/components/layout/PageBanner";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { fallbackArticles } from "@/lib/articles";
 import {
-  blogArticleFromDoc,
-  fallbackArticles,
-  getFallbackArticle,
-  type BlogArticle,
-} from "@/lib/articles";
+  loadPublishedArticle,
+  resolveBlogSlug,
+} from "@/lib/articles.server";
 import { connectDB } from "@/lib/mongodb";
 import { Article } from "@/models/Article";
 import {
@@ -22,35 +21,7 @@ export const revalidate = 60;
 /** อนุญาต slug จากฐานข้อมูลที่ยังไม่ได้อยู่ใน generateStaticParams */
 export const dynamicParams = true;
 
-/** slug เก่าที่ยาวเกิน filesystem limit → slug ใหม่ */
-const BLOG_SLUG_ALIASES: Record<string, string> = {
-  "5-สัญญาณเตือนภัย-ว่าถึงเวลาที่อาคารสํานักงานและธุรกิจของคุณต้องอัปเกรดระบบรักษาความปลอดภัย-cctv-access-control":
-    "upgrade-office-security-cctv-access-control",
-};
-
 type Props = { params: Promise<{ slug: string }> };
-
-function resolveBlogSlug(slug: string) {
-  const normalized = decodeURIComponent(slug).trim();
-  return BLOG_SLUG_ALIASES[normalized] || normalized;
-}
-
-async function loadArticle(slug: string): Promise<BlogArticle | null> {
-  const normalized = resolveBlogSlug(slug);
-  if (!normalized) return null;
-
-  try {
-    await connectDB();
-    const doc = await Article.findOne({
-      slug: normalized,
-      status: "published",
-    }).lean();
-    if (doc) return blogArticleFromDoc(doc);
-  } catch {
-    // fallback below
-  }
-  return getFallbackArticle(normalized);
-}
 
 /** Vercel/Linux path limit — slug ยาวเกินจะทำให้ prerender พัง (ENAMETOOLONG) */
 const MAX_STATIC_SLUG_BYTES = 120;
@@ -81,7 +52,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const resolved = resolveBlogSlug(slug);
-  const article = await loadArticle(resolved);
+  const article = await loadPublishedArticle(resolved);
   if (!article) {
     return buildPageMetadata({
       title: "ไม่พบบทความ",
@@ -111,7 +82,7 @@ export default async function BlogPostPage({ params }: Props) {
     permanentRedirect(`/blog/${resolved}`);
   }
 
-  const article = await loadArticle(resolved);
+  const article = await loadPublishedArticle(resolved);
   if (!article) notFound();
 
   return (

@@ -103,7 +103,7 @@ export async function PUT(request: Request, { params }: Props) {
     }
 
     try {
-      revalidatePublicSite();
+      revalidatePublicSite({ scope: "media" });
     } catch (err) {
       console.error("[site-assets] revalidate failed", err);
     }
@@ -156,7 +156,7 @@ export async function DELETE(_request: Request, { params }: Props) {
     }
     await asset.deleteOne();
     try {
-      revalidatePublicSite();
+      revalidatePublicSite({ scope: "media" });
     } catch (err) {
       console.error("[site-assets] revalidate failed", err);
     }

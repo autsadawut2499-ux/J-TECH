@@ -55,7 +55,7 @@ export async function POST(request: Request) {
       active: true,
     });
 
-    revalidatePublicSite();
+    revalidatePublicSite({ scope: "media" });
     return NextResponse.json(created, { status: 201 });
   } catch (error) {
     const message =

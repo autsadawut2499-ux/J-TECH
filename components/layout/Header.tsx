@@ -38,6 +38,8 @@ const links = [
 export function Header({ logoSrc }: { logoSrc?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  // หน้าแรกมี hero เป็น LCP — ไม่ priority โลโก้ซ้อน
+  const logoPriority = pathname !== "/";
 
   return (
     <header className="absolute inset-x-0 top-0 z-40 bg-gradient-to-b from-[rgba(2,10,24,0.78)] via-[rgba(2,10,24,0.35)] to-transparent">
@@ -50,7 +52,11 @@ export function Header({ logoSrc }: { logoSrc?: string }) {
       <div className="relative mx-auto flex max-w-6xl items-center justify-center px-5 py-5 sm:px-8">
         {/* Desktop: logo + links centered as one balanced group */}
         <div className="hidden items-center justify-center gap-8 md:flex lg:gap-10">
-          <SiteLogo variant="header" src={logoSrc} />
+          <SiteLogo
+            variant="header"
+            src={logoSrc}
+            priority={logoPriority}
+          />
           <nav className="flex items-center gap-6 lg:gap-7" aria-label="เมนูหลัก">
             {links.map((link) => {
               const active = link.match(pathname);
@@ -71,7 +77,11 @@ export function Header({ logoSrc }: { logoSrc?: string }) {
 
         {/* Mobile: logo centered, menu button on the right */}
         <div className="flex w-full items-center justify-center md:hidden">
-          <SiteLogo variant="header" src={logoSrc} />
+          <SiteLogo
+            variant="header"
+            src={logoSrc}
+            priority={logoPriority}
+          />
           <button
             type="button"
             aria-label="เปิดเมนู"

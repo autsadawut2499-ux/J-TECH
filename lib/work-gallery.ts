@@ -265,6 +265,32 @@ export function filterGallery(
   return images.filter((image) => image.category === filter);
 }
 
+/**
+ * ตัวอย่างแกลเลอรี่หน้าแรก — เก็บครบทุกหมวดแต่จำกัดจำนวนต่อหมวด
+ * เพื่อไม่ส่งทั้งคลังรูปเข้า client props
+ */
+export function pickBalancedGalleryPreview(
+  images: GalleryImage[],
+  perCategory = 6,
+): GalleryImage[] {
+  const buckets: Record<GalleryCategory, GalleryImage[]> = {
+    cctv: [],
+    "gate-barrier": [],
+    "access-control": [],
+  };
+
+  for (const image of images) {
+    const bucket = buckets[image.category];
+    if (bucket && bucket.length < perCategory) bucket.push(image);
+  }
+
+  return [
+    ...buckets.cctv,
+    ...buckets["gate-barrier"],
+    ...buckets["access-control"],
+  ];
+}
+
 export function categoryLabel(category: GalleryCategory) {
   switch (category) {
     case "cctv":

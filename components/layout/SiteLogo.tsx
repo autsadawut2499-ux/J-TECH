@@ -5,17 +5,21 @@ import { isUploadedMediaUrl } from "@/lib/media-url";
 type SiteLogoProps = {
   variant?: "header" | "footer";
   src?: string;
+  /** หน้าแรกมี hero เป็น LCP อยู่แล้ว — ไม่ควร priority โลโก้ซ้อน */
+  priority?: boolean;
 };
 
 export function SiteLogo({
   variant = "header",
   src = "/images/logo-jta-transparent.png",
+  priority,
 }: SiteLogoProps) {
   const isHeader = variant === "header";
   const logoSrc =
     !src || src === "/images/logo-jta.png"
       ? "/images/logo-jta-transparent.png"
       : src;
+  const uploaded = isUploadedMediaUrl(logoSrc);
 
   return (
     <Link
@@ -30,14 +34,15 @@ export function SiteLogo({
         alt="J-Tech Absolute Security Services"
         width={400}
         height={520}
-        priority={isHeader}
+        priority={priority ?? false}
         className={
           isHeader
             ? "h-11 w-auto object-contain drop-shadow-md sm:h-[3.25rem]"
             : "h-16 w-auto object-contain drop-shadow-md"
         }
         sizes={isHeader ? "72px" : "96px"}
-        unoptimized={isUploadedMediaUrl(logoSrc) || logoSrc.endsWith(".png")}
+        // อัปโหลดจาก Blob/uploads อาจเป็นไฟล์ที่ optimize แล้ว — ข้าม optimizer
+        unoptimized={uploaded}
       />
       {!isHeader ? (
         <span className="hidden min-w-0 sm:block">

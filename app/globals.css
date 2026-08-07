@@ -468,6 +468,55 @@ select:disabled,
   }
 }
 
+/* Hero copy — lightweight CSS reveal (no framer-motion on LCP) */
+@keyframes hero-reveal-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+.hero-reveal {
+  opacity: 0;
+  animation: hero-reveal-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hero-reveal--1 { animation-delay: 0.05s; }
+.hero-reveal--2 { animation-delay: 0.1s; }
+.hero-reveal--3 { animation-delay: 0.15s; }
+.hero-reveal--4 { animation-delay: 0.2s; }
+.hero-reveal--5 { animation-delay: 0.25s; }
+.hero-reveal--6 { animation-delay: 0.3s; }
+.hero-reveal--7 { animation-delay: 0.36s; }
+.hero-reveal--8 { animation-delay: 0.42s; }
+
+.service-details-native > summary {
+  list-style: none;
+}
+
+.service-details-native > summary::-webkit-details-marker {
+  display: none;
+}
+
+.service-details-native[open] > summary {
+  color: var(--blue);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-reveal {
+    opacity: 1;
+    animation: none;
+    filter: none;
+    transform: none;
+  }
+}
+
 @media print {
   body * {
     visibility: hidden !important;

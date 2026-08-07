@@ -11,7 +11,7 @@ import { WorkHighlights } from "@/components/home/WorkHighlights";
 import { isPlaceholderMediaUrl } from "@/lib/media-url";
 import { buildPageMetadata, SITE_LEGAL_NAME, SITE_NAME } from "@/lib/seo";
 import {
-  getManagedGalleryImages,
+  getHomeGalleryImages,
   getResolvedCaseStudies,
   getSiteAssetMap,
 } from "@/lib/site-assets";
@@ -46,8 +46,8 @@ export default async function HomePage() {
   const [projects, assets, galleryImages, packages] = await Promise.all([
     getResolvedCaseStudies({ mode: "card", limit: 8 }),
     getSiteAssetMap(),
-    // ส่งทุกรูปเข้าแกลเลอรี่ย่อ — limit=6 ตัดตอนแสดงหลังกรองหมวด (กันหมวดอื่นขึ้น 0)
-    getManagedGalleryImages(),
+    // ครบทุกหมวด แต่จำกัดต่อหมวด — ลด props ไป client โดยไม่ให้หมวดขึ้น (0)
+    getHomeGalleryImages(6),
     getHomeCctvPackages(),
   ]);
 
