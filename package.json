@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
-    "migrate:blob": "tsx --env-file=.env.local scripts/migrate-uploads-to-blob.ts"
+    "migrate:blob": "tsx --env-file=.env.local scripts/migrate-uploads-to-blob.ts",
+    "ensure:admin": "tsx --env-file=.env.local scripts/ensure-admin-user.ts"
   },
   "dependencies": {
     "@vercel/blob": "^2.7.0",

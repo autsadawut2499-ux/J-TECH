@@ -219,25 +219,27 @@ export async function ensureSiteAssets() {
       group: slot.group,
       sortOrder: slot.sortOrder,
     };
-    // สล็อตแกลเลอรี่มาตรฐาน — ซิงก์หมวดจาก seed ให้ตรงคีย์ (cctv/barrier/access)
+    const $setOnInsert: Record<string, unknown> = {
+      key: slot.key,
+      url: slot.defaultUrl,
+      alt: slot.alt,
+      caption: slot.caption || "",
+      tag: slot.tag || "",
+      active: true,
+    };
+
+    // Mongo ห้ามมี field เดียวกันทั้งใน $set และ $setOnInsert
+    // แกลเลอรี่มาตรฐาน — ซิงก์หมวดจาก seed ทุกครั้งให้ตรงคีย์
     if (slot.group === "gallery" && slot.category) {
       $set.category = slot.category;
+    } else {
+      $setOnInsert.category = slot.category || "";
     }
+
     return {
       updateOne: {
         filter: { key: slot.key },
-        update: {
-          $set,
-          $setOnInsert: {
-            key: slot.key,
-            url: slot.defaultUrl,
-            alt: slot.alt,
-            category: slot.category || "",
-            caption: slot.caption || "",
-            tag: slot.tag || "",
-            active: true,
-          },
-        },
+        update: { $set, $setOnInsert },
         upsert: true,
       },
     };
@@ -349,14 +351,21 @@ export const getManagedGalleryImages = cache(
       const mapped = mapGalleryRows(rows);
       if (mapped.length === 0) return portfolioGallery;
 
-      // ถ้าใน Mongo มีรูปอัปโหลดแล้ว ให้แสดงเฉพาะรายการจาก DB (ไม่ผสม seed placeholder)
+      // อย่าตัดทั้งหมวดทิ้งเมื่อบางสล็อตยังเป็น placeholder — ตัดทีละรายการพอ
       const hasUploads = mapped.some((image) =>
         isUploadedMediaUrl(image.src),
       );
-      if (hasUploads) {
-        return mapped.filter((image) => !isPlaceholderMediaUrl(image.src));
-      }
-      return mapped;
+      if (!hasUploads) return mapped;
+      const uploadedOnly = mapped.filter(
+        (image) => !isPlaceholderMediaUrl(image.src),
+      );
+      // ถ้าตัดแล้วหมวดใดหมวดหนึ่งหายหมด ให้คงรายการครบจาก DB (กัน (0) หลอก)
+      const categories = new Set(mapped.map((image) => image.category));
+      const keptCategories = new Set(uploadedOnly.map((image) => image.category));
+      const lostCategory = [...categories].some(
+        (category) => !keptCategories.has(category),
+      );
+      return lostCategory ? mapped : uploadedOnly;
     } catch (error) {
       if (process.env.NODE_ENV === "development") {
         console.error("[site-assets] getManagedGalleryImages failed", error);
@@ -366,12 +375,12 @@ export const getManagedGalleryImages = cache(
   },
 );
 
-/** แกลเลอรี่ย่อสำหรับหน้าแรก */
-export async function getHomeGalleryImages(
-  limit = 6,
-): Promise<GalleryImage[]> {
-  const all = await getManagedGalleryImages();
-  return all.slice(0, limit);
+/**
+ * แกลเลอรี่สำหรับหน้าแรก — คืนทุกรูป (ครบทุกหมวด)
+ * ให้ PortfolioGallery เป็นคน limit หลังกรองหมวด เพื่อไม่ให้ไม้กั้น/Access ขึ้น (0)
+ */
+export async function getHomeGalleryImages(): Promise<GalleryImage[]> {
+  return getManagedGalleryImages();
 }
 
 function applyAssetUrlsToCaseStudy(

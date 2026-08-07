@@ -9,9 +9,12 @@ export async function middleware(request: NextRequest) {
 
   if (!isAdminArea) return NextResponse.next();
 
+  const secret =
+    process.env.AUTH_SECRET?.trim() || process.env.NEXTAUTH_SECRET?.trim();
+
   const token = await getToken({
     req: request,
-    secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
+    secret,
   });
 
   if (!token) {
