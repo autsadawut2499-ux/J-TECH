@@ -29,6 +29,8 @@ export async function connectDB() {
     cached.promise = mongoose
       .connect(MONGODB_URI!, {
         bufferCommands: false,
+        // อย่าค้าง SSG/build นานเมื่อ Atlas บล็อก IP (เช่น Vercel) — ให้ fallback เร็ว
+        serverSelectionTimeoutMS: 8000,
       })
       .then((conn) => {
         cached.conn = conn;
