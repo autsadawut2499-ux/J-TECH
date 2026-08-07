@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { AdminQuoteViewer } from "@/components/admin/AdminQuoteViewer";
 import type { QuoteDocumentData } from "@/components/quote/QuoteDocument";
 import { connectDB } from "@/lib/mongodb";
-import { getQuoteCatalog } from "@/lib/quote-data";
+import { getQuoteSettings } from "@/lib/quote-data";
 import { Quotation, type IQuotationLine } from "@/models/Quotation";
 
 export const dynamic = "force-dynamic";
@@ -13,9 +13,9 @@ type Props = { params: Promise<{ id: string }> };
 export default async function AdminQuoteDetailPage({ params }: Props) {
   const { id } = await params;
   await connectDB();
-  const [quote, { settings }] = await Promise.all([
+  const [quote, settings] = await Promise.all([
     Quotation.findById(id).lean(),
-    getQuoteCatalog(),
+    getQuoteSettings(),
   ]);
   if (!quote) notFound();
 

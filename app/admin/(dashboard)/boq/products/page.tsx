@@ -13,6 +13,9 @@ export default async function AdminBoqProductsPage() {
   const rows = await QuoteItem.find({
     category: { $in: BOQ_DB_CATEGORIES },
   })
+    .select(
+      "itemKey category name description unitPrice unit minQty maxQty step defaultQty allowQuantity selection active sortOrder",
+    )
     .sort({ category: 1, sortOrder: 1 })
     .lean();
 

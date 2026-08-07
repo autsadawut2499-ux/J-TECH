@@ -1,12 +1,20 @@
 import { ImageManager } from "@/components/admin/ImageManager";
+import { connectDB } from "@/lib/mongodb";
 import { ensureSiteAssets, SITE_ASSET_HINTS } from "@/lib/site-assets";
 import { SiteAsset } from "@/models/SiteAsset";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminMediaPage() {
+  await connectDB();
+  // seed เฉพาะ slot ที่ยังไม่มี — ไม่ bulkWrite ทั้งชุดทุกครั้ง
   await ensureSiteAssets();
-  const assets = await SiteAsset.find().sort({ group: 1, sortOrder: 1 }).lean();
+  const assets = await SiteAsset.find()
+    .select(
+      "key label group url alt category caption tag sortOrder active updatedAt",
+    )
+    .sort({ group: 1, sortOrder: 1 })
+    .lean();
 
   return (
     <div>

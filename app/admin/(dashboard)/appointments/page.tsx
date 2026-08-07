@@ -14,10 +14,17 @@ export const dynamic = "force-dynamic";
 export default async function AdminAppointmentsPage() {
   await connectDB();
   const [appointments, customers] = await Promise.all([
-    Appointment.find().sort({ startAt: 1 }).lean(),
+    Appointment.find()
+      .select(
+        "title type status startAt endAt customerName phone customerCategory location notes",
+      )
+      .sort({ startAt: 1 })
+      .limit(200)
+      .lean(),
     Customer.find()
       .sort({ name: 1 })
       .select("name phone company status")
+      .limit(500)
       .lean(),
   ]);
 

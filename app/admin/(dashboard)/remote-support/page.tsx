@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminRemoteSupportPage() {
   await connectDB();
   const rows = await RemoteClient.find()
+    .select("clientName company anydeskId notes sortOrder")
     .sort({ sortOrder: 1, clientName: 1 })
     .lean();
 

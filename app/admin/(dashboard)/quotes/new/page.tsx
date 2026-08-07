@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { AdminQuoteForm } from "@/components/admin/AdminQuoteForm";
-import { getQuoteCatalog } from "@/lib/quote-data";
+import { getQuoteSettings } from "@/lib/quote-data";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewAdminQuotePage() {
-  const { settings } = await getQuoteCatalog();
+  const settings = await getQuoteSettings();
 
   return (
     <div>

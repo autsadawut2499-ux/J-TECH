@@ -8,7 +8,11 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminCustomersPage() {
   await connectDB();
-  const customers = await Customer.find().sort({ updatedAt: -1 }).lean();
+  const customers = await Customer.find()
+    .select("name company phone email status jobDetails updatedAt")
+    .sort({ updatedAt: -1 })
+    .limit(300)
+    .lean();
 
   return (
     <div>

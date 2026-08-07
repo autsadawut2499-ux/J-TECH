@@ -210,43 +210,39 @@ export function getDefaultSiteAssetUrl(key: string): string | undefined {
   return DEFAULT_SITE_ASSET_SLOTS.find((slot) => slot.key === key)?.defaultUrl;
 }
 
-/** Seed/migrate slots — เรียกจาก Admin เท่านั้น ไม่เรียกบนหน้าเว็บสาธารณะ */
+/**
+ * Seed slots ที่ยังไม่มีใน DB เท่านั้น — ไม่ bulkWrite ทั้งชุดทุกครั้งที่เปิดแอดมิน
+ * (เดิมทำให้ /admin/media ช้ามาก)
+ */
 export async function ensureSiteAssets() {
   await connectDB();
-  const ops = DEFAULT_SITE_ASSET_SLOTS.map((slot) => {
-    const $set: Record<string, unknown> = {
-      label: slot.label,
-      group: slot.group,
-      sortOrder: slot.sortOrder,
-    };
-    const $setOnInsert: Record<string, unknown> = {
-      key: slot.key,
-      url: slot.defaultUrl,
-      alt: slot.alt,
-      caption: slot.caption || "",
-      tag: slot.tag || "",
-      active: true,
-    };
+  const existingKeys = new Set(await SiteAsset.distinct("key"));
+  const missing = DEFAULT_SITE_ASSET_SLOTS.filter(
+    (slot) => !existingKeys.has(slot.key),
+  );
+  if (!missing.length) return;
 
-    // Mongo ห้ามมี field เดียวกันทั้งใน $set และ $setOnInsert
-    // แกลเลอรี่มาตรฐาน — ซิงก์หมวดจาก seed ทุกครั้งให้ตรงคีย์
-    if (slot.group === "gallery" && slot.category) {
-      $set.category = slot.category;
-    } else {
-      $setOnInsert.category = slot.category || "";
-    }
-
-    return {
-      updateOne: {
-        filter: { key: slot.key },
-        update: { $set, $setOnInsert },
-        upsert: true,
+  const ops = missing.map((slot) => ({
+    updateOne: {
+      filter: { key: slot.key },
+      update: {
+        $setOnInsert: {
+          key: slot.key,
+          label: slot.label,
+          group: slot.group,
+          sortOrder: slot.sortOrder,
+          url: slot.defaultUrl,
+          alt: slot.alt,
+          caption: slot.caption || "",
+          tag: slot.tag || "",
+          category: slot.category || "",
+          active: true,
+        },
       },
-    };
-  });
-  if (ops.length) {
-    await SiteAsset.bulkWrite(ops, { ordered: false });
-  }
+      upsert: true,
+    },
+  }));
+  await SiteAsset.bulkWrite(ops, { ordered: false });
 }
 
 function defaultAssetMap(): Record<string, string> {

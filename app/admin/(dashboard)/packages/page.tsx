@@ -7,7 +7,10 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminPackagesPage() {
   await connectDB();
-  const packages = await CctvPackage.find().sort({ sortOrder: 1 }).lean();
+  const packages = await CctvPackage.find()
+    .select("name packageKey price unit featured active sortOrder")
+    .sort({ sortOrder: 1 })
+    .lean();
 
   return (
     <div>

@@ -1,15 +1,15 @@
-import { redirect } from "next/navigation";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
-import { auth, signOut } from "@/lib/auth";
+import { signOut } from "@/lib/auth";
 
+/**
+ * Auth ตรวจแล้วที่ middleware — ไม่เรียก auth() ซ้ำทุกเมนู
+ * เพื่อให้สลับหน้าแอดมินเร็วขึ้น
+ */
 export default async function AdminDashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await auth();
-  if (!session?.user) redirect("/admin/login");
-
   async function signOutAction() {
     "use server";
     await signOut({ redirectTo: "/admin/login" });

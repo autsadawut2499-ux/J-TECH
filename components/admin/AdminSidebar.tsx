@@ -244,7 +244,12 @@ export function AdminSidebar({ signOutAction }: Props) {
     return (
       <div className="flex h-full flex-col">
         <div className="border-b border-white/10 px-5 py-5">
-          <Link href="/admin" className="block" onClick={onNavigate}>
+          <Link
+            href="/admin"
+            prefetch={false}
+            className="block"
+            onClick={onNavigate}
+          >
             <p className="text-xs font-semibold uppercase tracking-wider text-[#8eb7ff]">
               JT Absolute
             </p>
@@ -267,6 +272,7 @@ export function AdminSidebar({ signOutAction }: Props) {
                     <li key={item.href}>
                       <Link
                         href={item.href}
+                        prefetch={false}
                         onClick={onNavigate}
                         className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                           active

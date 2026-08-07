@@ -45,8 +45,15 @@ export async function clearPortfolioSlugRemoved(slug: string) {
 /**
  * เติมโครงการจาก seed เมื่อยังไม่มี slug นั้นในฐานข้อมูล
  * ไม่ทับข้อมูลที่แอดมินแก้ไขแล้ว และไม่คืนรายการที่ถูกลบ
+ * Fast path: ถ้าไม่มี slug เก่าและ seed ครบแล้ว — ออกทันที
  */
 async function migrateProjectSlugs() {
+  const oldSlugs = Object.keys(PROJECT_SLUG_ALIASES);
+  if (!oldSlugs.length) return;
+
+  const hasOld = await Project.exists({ slug: { $in: oldSlugs } });
+  if (!hasOld) return;
+
   for (const [from, to] of Object.entries(PROJECT_SLUG_ALIASES)) {
     const oldDoc = await Project.findOne({ slug: from });
     if (!oldDoc) continue;
@@ -84,6 +91,13 @@ export async function ensurePortfolioProjects() {
   await connectDB();
   await migrateProjectSlugs();
 
+  const existingSlugs = new Set(
+    (await Project.find().select("slug").lean()).map((row) => row.slug),
+  );
+  const seedSlugs = caseStudies.map((seed) => seed.slug);
+  const missingSeeds = seedSlugs.filter((slug) => !existingSlugs.has(slug));
+  if (!missingSeeds.length) return;
+
   const removed = await SiteAsset.find({
     key: { $regex: /^portfolio:removed:/ },
   })
@@ -93,13 +107,13 @@ export async function ensurePortfolioProjects() {
     removed.map((row) => row.key.replace(/^portfolio:removed:/, "")),
   );
 
-  for (let index = 0; index < caseStudies.length; index++) {
-    const seed = caseStudies[index];
-    if (removedSlugs.has(seed.slug)) continue;
+  const missingSet = new Set(missingSeeds);
+  const toCreate = caseStudies.filter(
+    (seed) => missingSet.has(seed.slug) && !removedSlugs.has(seed.slug),
+  );
 
-    const existing = await Project.findOne({ slug: seed.slug }).select("_id");
-    if (existing) continue;
-
+  for (const seed of toCreate) {
+    const index = caseStudies.findIndex((item) => item.slug === seed.slug);
     const blocks = blocksFromProjectLegacy({
       title: seed.title,
       body: seed.body,

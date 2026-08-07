@@ -5,7 +5,7 @@ import {
 } from "@/lib/quote-defaults";
 import type { QuoteCatalogItem } from "@/lib/quote-calc";
 import { QuoteItem } from "@/models/QuoteItem";
-import { QuoteSettings } from "@/models/QuoteSettings";
+import { QuoteSettings, type IQuoteSettings } from "@/models/QuoteSettings";
 
 export type QuoteSettingsData = typeof defaultQuoteSettings;
 
@@ -23,48 +23,103 @@ const BOQ_CATEGORY_MIGRATIONS: Record<string, string> = {
   "svc-commissioning": "labor",
 };
 
-/** เพิ่มรายการ BOQ ที่ยังไม่มีในฐานข้อมูล — เรียกจาก Admin / เมื่อแคตตาล็อกว่าง */
+function mapSettingsDoc(
+  settingsDoc: Partial<IQuoteSettings> | null | undefined,
+): QuoteSettingsData {
+  if (!settingsDoc) return defaultQuoteSettings;
+  return {
+    key: "default",
+    vatPercent: settingsDoc.vatPercent ?? defaultQuoteSettings.vatPercent,
+    companyName: settingsDoc.companyName || defaultQuoteSettings.companyName,
+    companyAddress: settingsDoc.companyAddress || "",
+    companyTaxId: settingsDoc.companyTaxId || "",
+    companyPhone: settingsDoc.companyPhone || "",
+    companyEmail: settingsDoc.companyEmail || "",
+    issuerName:
+      settingsDoc.issuerName ||
+      settingsDoc.companyName ||
+      defaultQuoteSettings.companyName,
+    bankName: settingsDoc.bankName || "",
+    bankAccountName:
+      settingsDoc.bankAccountName || settingsDoc.companyName || "",
+    bankAccountNumber: settingsDoc.bankAccountNumber || "",
+    floatingContactPhone: settingsDoc.floatingContactPhone || "",
+    lineOfficialUrl: settingsDoc.lineOfficialUrl || "",
+    quotePrefix: settingsDoc.quotePrefix || "JTQ",
+    validityDays: settingsDoc.validityDays ?? 30,
+    footerNote: settingsDoc.footerNote || "",
+    introNote: settingsDoc.introNote || "",
+  };
+}
+
+/** อ่านตั้งค่าใบเสนอราคาอย่างเดียว — ไม่โหลดแคตตาล็อกสินค้าทั้งชุด */
+export async function getQuoteSettings(): Promise<QuoteSettingsData> {
+  try {
+    await connectDB();
+    const settingsDoc = await QuoteSettings.findOne({ key: "default" }).lean();
+    return mapSettingsDoc(settingsDoc);
+  } catch {
+    return defaultQuoteSettings;
+  }
+}
+
+/**
+ * เพิ่มรายการ BOQ ที่ยังไม่มีในฐานข้อมูล
+ * Fast path: ถ้ามีครบทุก itemKey แล้ว — ไม่ bulkWrite
+ */
 export async function ensureBoqCatalog() {
   await connectDB();
-  const ops = defaultQuoteItems.map((item) => ({
-    updateOne: {
-      filter: { itemKey: item.itemKey },
-      update: {
-        $setOnInsert: {
-          itemKey: item.itemKey,
-          category: item.category,
-          name: item.name,
-          description: item.description,
-          unitPrice: item.unitPrice,
-          unit: item.unit,
-          minQty: item.minQty,
-          maxQty: item.maxQty,
-          step: item.step,
-          defaultQty: item.defaultQty,
-          allowQuantity: item.allowQuantity,
-          selection: item.selection,
-          active: item.active,
-          sortOrder: item.sortOrder,
+  const existingKeys = new Set(await QuoteItem.distinct("itemKey"));
+  const missing = defaultQuoteItems.filter(
+    (item) => !existingKeys.has(item.itemKey),
+  );
+
+  if (missing.length) {
+    const ops = missing.map((item) => ({
+      updateOne: {
+        filter: { itemKey: item.itemKey },
+        update: {
+          $setOnInsert: {
+            itemKey: item.itemKey,
+            category: item.category,
+            name: item.name,
+            description: item.description,
+            unitPrice: item.unitPrice,
+            unit: item.unit,
+            minQty: item.minQty,
+            maxQty: item.maxQty,
+            step: item.step,
+            defaultQty: item.defaultQty,
+            allowQuantity: item.allowQuantity,
+            selection: item.selection,
+            active: item.active,
+            sortOrder: item.sortOrder,
+          },
         },
+        upsert: true,
       },
-      upsert: true,
-    },
-  }));
-  if (ops.length) {
+    }));
     await QuoteItem.bulkWrite(ops, { ordered: false });
   }
+
+  // migrate หมวดเก่าเฉพาะเมื่อยังมี item ที่หมวดไม่ตรงเป้า
+  const needsMigration = await QuoteItem.exists({
+    $or: Object.entries(BOQ_CATEGORY_MIGRATIONS).map(([itemKey, category]) => ({
+      itemKey,
+      category: { $ne: category },
+    })),
+  });
+  if (!needsMigration) return;
 
   const migrations = Object.entries(BOQ_CATEGORY_MIGRATIONS).map(
     ([itemKey, category]) => ({
       updateOne: {
-        filter: { itemKey },
+        filter: { itemKey, category: { $ne: category } },
         update: { $set: { category } },
       },
     }),
   );
-  if (migrations.length) {
-    await QuoteItem.bulkWrite(migrations, { ordered: false });
-  }
+  await QuoteItem.bulkWrite(migrations, { ordered: false });
 }
 
 export async function getQuoteCatalog(): Promise<{
@@ -115,30 +170,7 @@ export async function getQuoteCatalog(): Promise<{
           }))
         : defaultQuoteItems;
 
-    const settings: QuoteSettingsData = settingsDoc
-      ? {
-          key: "default",
-          vatPercent: settingsDoc.vatPercent,
-          companyName: settingsDoc.companyName,
-          companyAddress: settingsDoc.companyAddress || "",
-          companyTaxId: settingsDoc.companyTaxId || "",
-          companyPhone: settingsDoc.companyPhone || "",
-          companyEmail: settingsDoc.companyEmail || "",
-          issuerName: settingsDoc.issuerName || settingsDoc.companyName || "",
-          bankName: settingsDoc.bankName || "",
-          bankAccountName:
-            settingsDoc.bankAccountName || settingsDoc.companyName || "",
-          bankAccountNumber: settingsDoc.bankAccountNumber || "",
-          floatingContactPhone: settingsDoc.floatingContactPhone || "",
-          lineOfficialUrl: settingsDoc.lineOfficialUrl || "",
-          quotePrefix: settingsDoc.quotePrefix || "JTQ",
-          validityDays: settingsDoc.validityDays ?? 30,
-          footerNote: settingsDoc.footerNote || "",
-          introNote: settingsDoc.introNote || "",
-        }
-      : defaultQuoteSettings;
-
-    return { items, settings };
+    return { items, settings: mapSettingsDoc(settingsDoc) };
   } catch {
     return { items: defaultQuoteItems, settings: defaultQuoteSettings };
   }

@@ -7,7 +7,11 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminArticlesPage() {
   await connectDB();
-  const articles = await Article.find().sort({ updatedAt: -1 }).lean();
+  const articles = await Article.find()
+    .select("title slug status updatedAt publishedAt")
+    .sort({ updatedAt: -1 })
+    .limit(200)
+    .lean();
 
   return (
     <div>

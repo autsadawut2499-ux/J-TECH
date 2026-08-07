@@ -8,8 +8,12 @@ import { Project } from "@/models/Project";
 export const dynamic = "force-dynamic";
 
 export default async function AdminProjectsPage() {
+  // seed เฉพาะโครงการที่ยังไม่มี — ไม่ migrate/loop ทุกครั้งถ้าครบแล้ว
   await ensurePortfolioProjects();
-  const projects = await Project.find().sort({ sortOrder: 1, createdAt: 1 }).lean();
+  const projects = await Project.find()
+    .select("title slug summary stats coverUrl sortOrder")
+    .sort({ sortOrder: 1, createdAt: 1 })
+    .lean();
 
   return (
     <div>

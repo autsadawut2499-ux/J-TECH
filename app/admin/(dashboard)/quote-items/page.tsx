@@ -8,7 +8,12 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminQuoteItemsPage() {
   await connectDB();
-  const items = await QuoteItem.find().sort({ sortOrder: 1 }).lean();
+  const items = await QuoteItem.find()
+    .select(
+      "itemKey category name unitPrice unit selection active sortOrder",
+    )
+    .sort({ sortOrder: 1 })
+    .lean();
 
   return (
     <div>
