@@ -97,6 +97,14 @@ function IconUsers() {
     </svg>
   );
 }
+function IconInbox() {
+  return (
+    <svg className={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M4 6h16v12H4z" />
+      <path d="M4 13h4l2 2h4l2-2h4" />
+    </svg>
+  );
+}
 function IconRemote() {
   return (
     <svg className={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -197,6 +205,12 @@ const navGroups: NavGroup[] = [
         icon: <IconProducts />,
       },
       { href: "/admin/customers", label: "ลูกค้า", icon: <IconUsers /> },
+      {
+        href: "/admin/leads",
+        label: "ลูกค้าสนใจจากเว็บ",
+        icon: <IconInbox />,
+        match: (path) => path.startsWith("/admin/leads"),
+      },
       {
         href: "/admin/remote-support",
         label: "รีโมท / AnyDesk",

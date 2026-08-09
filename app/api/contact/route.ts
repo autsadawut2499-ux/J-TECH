@@ -20,7 +20,15 @@ export async function POST(request: Request) {
     }
 
     await connectDB();
-    await Lead.create({ name, phone, email, address, message, source });
+    await Lead.create({
+      name,
+      phone,
+      email,
+      address,
+      message,
+      source: source || "website",
+      status: "new",
+    });
 
     return NextResponse.json({ ok: true });
   } catch {

@@ -96,6 +96,7 @@ export async function POST(request: Request) {
       address: customer.address,
       message: `ใบเสนอราคา ${quoteNumber} · รวม ${totals.grandTotal.toLocaleString("th-TH")} บาท · ${customer.company || "-"}`,
       source: "quote-generator",
+      status: "new",
     });
 
     return NextResponse.json(

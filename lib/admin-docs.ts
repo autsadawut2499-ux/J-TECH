@@ -42,6 +42,21 @@ export const CUSTOMER_STATUS_LABELS: Record<string, string> = {
   lost: "ยกเลิก",
 };
 
+export const LEAD_STATUS_LABELS: Record<string, string> = {
+  new: "ใหม่",
+  contacted: "ติดต่อแล้ว",
+  qualified: "มีโอกาส",
+  converted: "แปลงเป็นลูกค้าแล้ว",
+  closed: "ปิดเคส",
+};
+
+export const LEAD_SOURCE_LABELS: Record<string, string> = {
+  landing: "หน้าแรก",
+  contact: "หน้าติดต่อเรา",
+  website: "เว็บไซต์",
+  "quote-generator": "เครื่องคำนวณใบเสนอราคา",
+};
+
 export const APPOINTMENT_TYPE_LABELS: Record<string, string> = {
   survey: "สำรวจหน้างาน",
   install: "ติดตั้ง",

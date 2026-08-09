@@ -35,6 +35,12 @@ export default async function AdminHomePage() {
 
   const crmCards = [
     {
+      href: "/admin/leads",
+      label: "ลูกค้าสนใจจากเว็บ",
+      count: leadCount,
+      desc: "ฟอร์มติดต่อ / ใบเสนอราคาจากหน้าเว็บ",
+    },
+    {
       href: "/admin/boq",
       label: "คำนวณต้นทุน",
       count: quotationCount,
@@ -119,10 +125,18 @@ export default async function AdminHomePage() {
             จัดการการ์ดโครงการบนหน้าแรก
           </p>
         </Link>
-        <div className="rounded-xl border border-[var(--line)] bg-white p-5 shadow-sm">
+        <Link
+          href="/admin/leads"
+          className="rounded-xl border border-[var(--line)] bg-white p-5 shadow-sm transition hover:border-[var(--blue)]/40 hover:shadow-md"
+        >
           <p className="text-sm text-[var(--muted)]">ลูกค้าสนใจจากเว็บ</p>
-          <p className="mt-2 text-3xl font-bold text-[var(--blue)]">{leadCount}</p>
-        </div>
+          <p className="mt-2 text-3xl font-bold text-[var(--blue)]">
+            {leadCount}
+          </p>
+          <p className="mt-2 text-xs text-[var(--muted)]">
+            ดูและจัดการข้อมูลจากฟอร์มติดต่อ
+          </p>
+        </Link>
       </div>
 
       <div className="mt-8 flex flex-wrap gap-3">
