@@ -11,6 +11,9 @@ type Props = {
     companyTaxId: string;
     companyPhone: string;
     companyEmail: string;
+    mainEmail: string;
+    salesEmail: string;
+    supportEmail: string;
     issuerName?: string;
     bankName?: string;
     bankAccountName?: string;
@@ -189,6 +192,70 @@ export function QuoteSettingsForm({ initial }: Props) {
           />
         </label>
       </div>
+
+      <section
+        id="footer-emails"
+        className="space-y-4 rounded-xl border-2 border-[var(--blue)]/40 bg-white p-4 shadow-sm sm:p-5"
+      >
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--blue)]">
+            Footer Contact Emails
+          </p>
+          <h2 className="mt-1 text-lg font-semibold text-[var(--foreground)]">
+            อีเมลติดต่อใน Footer
+          </h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            ตั้งค่าอีเมล 3 รายการที่จะแสดงในส่วน Footer ของเว็บไซต์ — ลิงก์ mailto: สำหรับส่งอีเมลทันที
+          </p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <label className="text-sm">
+            <span className="mb-1 block font-medium text-[var(--foreground)]">
+              อีเมลหลัก
+            </span>
+            <input
+              name="mainEmail"
+              type="email"
+              placeholder="info@jt-absolute.com"
+              defaultValue={initial.mainEmail || ""}
+              className={fieldClass}
+            />
+            <span className="mt-1 block text-xs text-[var(--muted)]">
+              อีเมลสำหรับติดต่อทั่วไป
+            </span>
+          </label>
+          <label className="text-sm">
+            <span className="mb-1 block font-medium text-[var(--foreground)]">
+              แผนกขาย
+            </span>
+            <input
+              name="salesEmail"
+              type="email"
+              placeholder="Sales@jt-absolute.com"
+              defaultValue={initial.salesEmail || ""}
+              className={fieldClass}
+            />
+            <span className="mt-1 block text-xs text-[var(--muted)]">
+              อีเมลสำหรับติดต่อเรื่องขาย
+            </span>
+          </label>
+          <label className="text-sm">
+            <span className="mb-1 block font-medium text-[var(--foreground)]">
+              แผนกสนับสนุน
+            </span>
+            <input
+              name="supportEmail"
+              type="email"
+              placeholder="Support@jt-absolute.com"
+              defaultValue={initial.supportEmail || ""}
+              className={fieldClass}
+            />
+            <span className="mt-1 block text-xs text-[var(--muted)]">
+              อีเมลสำหรับติดต่อเรื่องสนับสนุน
+            </span>
+          </label>
+        </div>
+      </section>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <label className="text-sm">

@@ -30,6 +30,9 @@ export default async function SiteLayout({
         logoSrc={logoSrc}
         phone={contact.phone}
         lineUrl={contact.lineUrl}
+        mainEmail={contact.mainEmail}
+        salesEmail={contact.salesEmail}
+        supportEmail={contact.supportEmail}
       />
       <FloatingContact phone={contact.phone} lineUrl={contact.lineUrl} />
     </div>

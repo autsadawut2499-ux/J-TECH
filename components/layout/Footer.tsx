@@ -22,18 +22,27 @@ type Props = {
   logoSrc?: string;
   phone?: string;
   lineUrl?: string;
+  mainEmail?: string;
+  salesEmail?: string;
+  supportEmail?: string;
 };
 
 export function Footer({
   logoSrc,
   phone = "",
   lineUrl = "",
+  mainEmail = "",
+  salesEmail = "",
+  supportEmail = "",
 }: Props) {
   const year = new Date().getFullYear();
   const displayPhone = phone || "084-1906030";
   const displayLine =
     lineUrl || "https://line.me/R/ti/p/@JTABSOLUTE";
   const phoneHref = phoneTelHref(displayPhone) || "tel:0841906030";
+  const displayMainEmail = mainEmail || "info@jt-absolute.com";
+  const displaySalesEmail = salesEmail || "Sales@jt-absolute.com";
+  const displaySupportEmail = supportEmail || "Support@jt-absolute.com";
 
   return (
     <footer className="bg-[#02060f] text-white">
@@ -141,12 +150,30 @@ export function Footer({
               </a>
             </li>
             <li>
-              <span className="block text-xs text-white/40">อีเมล</span>
+              <span className="block text-xs text-white/40">อีเมลหลัก</span>
               <a
-                href="mailto:contact@jtabsolute.co.th"
+                href={`mailto:${displayMainEmail}`}
                 className="text-white/85 transition hover:text-[var(--light-blue-soft)]"
               >
-                contact@jtabsolute.co.th
+                {displayMainEmail}
+              </a>
+            </li>
+            <li>
+              <span className="block text-xs text-white/40">แผนกขาย</span>
+              <a
+                href={`mailto:${displaySalesEmail}`}
+                className="text-white/85 transition hover:text-[var(--light-blue-soft)]"
+              >
+                {displaySalesEmail}
+              </a>
+            </li>
+            <li>
+              <span className="block text-xs text-white/40">แผนกสนับสนุน</span>
+              <a
+                href={`mailto:${displaySupportEmail}`}
+                className="text-white/85 transition hover:text-[var(--light-blue-soft)]"
+              >
+                {displaySupportEmail}
               </a>
             </li>
             <li>

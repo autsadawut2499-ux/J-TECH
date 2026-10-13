@@ -30,4 +30,7 @@ export function normalizeLineUrl(input: string) {
 export type FloatingContactChannels = {
   phone: string;
   lineUrl: string;
+  mainEmail: string;
+  salesEmail: string;
+  supportEmail: string;
 };

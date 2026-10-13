@@ -28,6 +28,10 @@ export default async function QuoteSettingsPage() {
           companyTaxId: settings?.companyTaxId || "",
           companyPhone: settings?.companyPhone || "",
           companyEmail: settings?.companyEmail || "",
+          mainEmail: settings?.mainEmail || defaultQuoteSettings.mainEmail,
+          salesEmail: settings?.salesEmail || defaultQuoteSettings.salesEmail,
+          supportEmail:
+            settings?.supportEmail || defaultQuoteSettings.supportEmail,
           issuerName:
             settings?.issuerName ||
             settings?.companyName ||

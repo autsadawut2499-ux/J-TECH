@@ -8,6 +8,12 @@ export interface IQuoteSettings {
   companyTaxId: string;
   companyPhone: string;
   companyEmail: string;
+  /** อีเมลหลักสำหรับติดต่อทั่วไป */
+  mainEmail: string;
+  /** อีเมลแผนกขาย */
+  salesEmail: string;
+  /** อีเมลแผนกสนับสนุน */
+  supportEmail: string;
   /** ชื่อผู้ออกใบ (ถ้าว่างใช้ชื่อบริษัท) */
   issuerName: string;
   bankName: string;
@@ -40,6 +46,9 @@ const QuoteSettingsSchema = new Schema<IQuoteSettings>(
     companyTaxId: { type: String, default: "" },
     companyPhone: { type: String, default: "" },
     companyEmail: { type: String, default: "" },
+    mainEmail: { type: String, default: "info@jt-absolute.com" },
+    salesEmail: { type: String, default: "Sales@jt-absolute.com" },
+    supportEmail: { type: String, default: "Support@jt-absolute.com" },
     issuerName: { type: String, default: "" },
     bankName: { type: String, default: "" },
     bankAccountName: { type: String, default: "" },
