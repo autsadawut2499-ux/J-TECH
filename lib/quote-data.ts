@@ -35,6 +35,10 @@ function mapSettingsDoc(
     companyTaxId: settingsDoc.companyTaxId || "",
     companyPhone: settingsDoc.companyPhone || "",
     companyEmail: settingsDoc.companyEmail || "",
+    mainEmail: settingsDoc.mainEmail || defaultQuoteSettings.mainEmail,
+    salesEmail: settingsDoc.salesEmail || defaultQuoteSettings.salesEmail,
+    supportEmail:
+      settingsDoc.supportEmail || defaultQuoteSettings.supportEmail,
     issuerName:
       settingsDoc.issuerName ||
       settingsDoc.companyName ||
